@@ -292,9 +292,11 @@ In my daily life, I am not a materially driven person; different levels of mater
 
 ## Contact
 
-Good ideas improve through open discussion and disagreement. I’m especially happy to discuss mechanisms, surprising phenomena, and experiments that distinguish between competing explanations.
+I truly believe that great ideas and improvements come from open discussions and debates in academia. If you have any thoughts, disagreements with my work, or fresh ideas you'd like to share, I'd be really grateful to hear from you.
 
-If you have questions about my research or a related idea, please email me:
+If you've got any questions about my research or if you've tried reaching out through GitHub issues and haven't heard back, please don't hesitate to drop me an email. I’m always here to chat or help out in any way I can.
+
+**If you are inclined to discuss publication or citation numbers, rely on numerical indicators to quantify individuals, or compare me to others, please refrain from contacting me. I am only interested in discussing intriguing problems and insights, not metrics.**
 
 - Preferred: [huanran.chen@outlook.com](mailto:huanran.chen@outlook.com)
 - Academic: [chenhr25@mails.tsinghua.edu.cn](mailto:chenhr25@mails.tsinghua.edu.cn)
