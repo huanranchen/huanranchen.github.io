@@ -103,6 +103,7 @@ a:focus-visible, summary:focus-visible, #site-nav button:focus-visible {
   .sidebar .author__urls { display: none !important; } // Legacy script toggles inline display on resize.
   .author__urls_sm {
     display: flex;
+    flex-wrap: wrap;
     padding: 0;
     font-size: 20px;
     a { padding: 5px 8px; }
@@ -160,7 +161,7 @@ a:focus-visible, summary:focus-visible, #site-nav button:focus-visible {
     }
   }
   h2 > span, > h3 > span { font: 0.81em/1 $ui; }
-  p { margin: 0 0 1em; }
+  p { margin: 0 0 1em; text-wrap: pretty; }
   ul { padding-left: 1.25em; }
   li { margin: 0.4em 0; }
   li::marker { color: $pine; }
@@ -234,11 +235,12 @@ a:focus-visible, summary:focus-visible, #site-nav button:focus-visible {
 .page__content .research-questions {
   list-style: none;
   padding: 0;
-  li { margin: 0.6em 0; }
+  li { margin: 0.6em 0; text-wrap: balance; }
   strong { color: $pine; }
+  em { white-space: nowrap; }
   @media (min-width: 660px) {
-    li { padding-left: 8.5em; }
-    strong { float: left; margin-left: -8.5em; }
+    li { position: relative; padding-left: 8.5em; }
+    strong { position: absolute; left: 0; }
   }
 }
 
