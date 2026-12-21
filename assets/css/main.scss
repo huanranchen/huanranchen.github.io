@@ -374,3 +374,33 @@ details.research-story {
     .closeness-values, .closeness-control { font-size: 12px; }
     .closeness-widget svg text { font-size: 18px; }
 }
+
+.personal-notes, .personal-notes h2 {
+    scroll-margin-top: 4rem;
+}
+
+.personal-notes h2 {
+    margin: 1.5em 0 0.75em;
+    padding-bottom: 0.5em;
+    border-bottom: 1px solid $border-color;
+    font-size: $type-size-3;
+}
+
+.personal-notes p {
+    line-height: 1.65;
+    margin-bottom: 0.95em;
+}
+
+.personal-notes .personal-signoff {
+    margin: 1.4em 0 1.8em;
+    font-family: $serif;
+    font-size: 1.15em;
+    text-wrap: balance;
+}
+
+.contact-emails {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em 1.6em;
+    overflow-wrap: anywhere;
+}

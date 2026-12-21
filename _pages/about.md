@@ -538,25 +538,38 @@ I'm very grateful to the following works for the inspiration. I've credited the 
 ### Diffusion Classifiers
 
 <details class="research-story" markdown="1">
-<summary><strong>Read the full story: Can a diffusion model classify images?</strong></summary>
+<summary><strong>Read the full story: Can generative models discriminate, too?</strong></summary>
 
-Diffusion models are remarkably good at generating images. I was curious: **could they be just as good at classifying them?**
+Diffusion models were already remarkably good at generating images. People would train a diffusion model on a dataset, use it to augment that very dataset, and then train a classifier on it.
 
-A class-conditional diffusion model learns $p(x_0\mid y)$, whereas for classification we want $p(y\mid x_0)$. Well, Bayes' rule tells us exactly how to go from one to the other! Assuming all classes are equally likely,
+To me, this already suggested that diffusion models understood the data distribution quite well. Others were using diffusion models to bring out-of-distribution images back toward the training distribution before passing them to a classifier.
 
-$$p(y\mid x_0)=\frac{p(x_0\mid y)}{\sum_c p(x_0\mid c)}.$$
+In both cases, the diffusion model seems to generalize very well. **So why not let the diffusion model itself do the classification?**
 
-Evaluating the likelihood directly is expensive, so in **RDC** we approximate each class's log-likelihood with its evidence lower bound (ELBO) and apply a softmax over the classes.
+Classification boils down to computing $p(y\mid x_0)$. A class-conditional diffusion model gives us $p(x_0\mid y)$. By Bayes' rule, assuming all classes are equally likely,
+
+$$p(y\mid x_0)=\frac{p(x_0\mid y)}{\sum_c p(x_0\mid c)}
+=\operatorname{softmax}_y\!\left(\log p(x_0\mid y)\right).$$
+
+So, how do we compute the likelihood of an image with a diffusion model?
+
+Yang Song et al. had shown how to do this with the probability flow ODE and the instantaneous change of variables formula. But this requires the trace of a Jacobian. Even estimating this trace can require quite a few backward passes at each step.
+
+What we did in **RDC** was very simple. We already had an evidence lower bound (ELBO) on the log-likelihood! Why not just use it to approximate $\log p(x_0\mid y)$ and take a softmax over the classes?
+
+$$p(y\mid x_0)\approx\operatorname{softmax}_y\!\left(\mathrm{ELBO}(x_0,y)\right).$$
 
 #### How much can the output of a diffusion model change?
 
-Fix a noise level and look at just one pixel in the denoised image, say, its red channel. Let $f$ be the function that predicts this value, scaled to $[0,1]$. Since we add Gaussian noise to the input, the prediction is random. How fast can its *expectation* change as I vary the input image $x$?
+Consider one denoising step at a fixed noise level. Let's look at just the red channel of one pixel. Let $f$ be the function that predicts this value, scaled to $[0,1]$. Since we add Gaussian noise to the input, the prediction is random. How fast can its *expectation* change as I vary the input image $x$?
 
 $$g(x)=\mathbb E_{\epsilon\sim\mathcal N(0,I)}[f(x+\sigma\epsilon)].$$
 
 You might want to know which U-Net I'm using. How many layers does it have? What are the spectral norms of the weight matrices?
 
 Actually, let me make the problem a little more interesting. **I'll let you design the worst possible neural network.** You can even give me a discontinuous function if you like. How large can you make the gradient of $g$?
+
+If I differentiate under the expectation, I still have to differentiate your network. How am I going to get a bound that works for *every* network?
 
 Here's the trick from *randomized smoothing*. Write down exactly the same expectation in a slightly different way, using $\phi_\sigma$ for the density of $\mathcal N(0,\sigma^2 I)$:
 
@@ -570,9 +583,13 @@ So let's pick an arbitrary unit direction $u$ and differentiate along it:
 
 $$D_u g(x)=\frac{1}{\sigma}\mathbb E\big[(u^\top\epsilon)\,f(x+\sigma\epsilon)\big].$$
 
-Now it's your turn. What function would you choose to make this as large as possible?
+Let's rotate our coordinate system so that $u$ is the first axis. Now $u^\top\epsilon$ is just the first coordinate, $a_1$.
 
-Whenever $u^\top\epsilon$ is positive, you'd like $f$ to be 1. Whenever it's negative, you'd like $f$ to be 0. Draw a hyperplane through $x$ perpendicular to $u$ and return 1 on one side and 0 on the other. **Your worst possible neural network is a step function!**
+It would be really nice if we could integrate out $a_2,\ldots,a_D$ and be left with a one-dimensional integral. But wait a minute. **The neural network still takes all $D$ coordinates as input!** How are we going to integrate them out?
+
+Well, weren't we looking for the *worst* possible $f$?
+
+Whenever $a_1$ is positive, you'd like $f$ to be 1. Whenever it's negative, you'd like $f$ to be 0. Either way, the other coordinates don't matter! Draw a hyperplane through $x$ perpendicular to $u$ and return 1 on one side and 0 on the other. **Your worst possible neural network is a step function!**
 
 And what distribution does $u^\top\epsilon$ follow? A one-dimensional standard Gaussian, regardless of how many pixels there are. So for $Z\sim\mathcal N(0,1)$,
 
@@ -580,21 +597,40 @@ $$\lVert\nabla g(x)\rVert_2 \leq \frac{\mathbb E[\max(Z,0)]}{\sigma} = \frac{1}{
 
 There goes the factor of 443!
 
-The denoising loss in the ELBO already involves an average over Gaussian noise. We used the same trick to bound how fast each class probability can change. This gives us a radius around each image within which **the predicted class cannot change**: just make sure no class probability can move by as much as half the gap between the top two.
+Now look back at the ELBO we used for classification. The denoising loss at each time step already involves an expectation over Gaussian noise. **Isn't this exactly what we need for randomized smoothing?**
 
-Our first bound was rather loose. To get a tighter one, we wanted to take a vote over independently noised copies of the image. And here we ran into a rather funny problem. Our diffusion model had spent its entire life denoising noisy images, but the classifier we'd derived from it was designed to classify *clean* images!
+Our first attempt was to work out the Lipschitz constant of the diffusion classifier directly. We moved the derivative onto the Gaussian density again, bounded the gradients of the logits, and then went through the softmax. As long as each probability changes by less than half the gap between the top two, the predicted class cannot change.
 
-So we went back to the very first equation. This time we needed $p(y\mid x_t)$ instead of $p(y\mid x_0)$. We derived a new ELBO for $\log p(x_t\mid y)$, and that gave us the **Noised Diffusion Classifier (NDC)**.
+With reweighted time steps, we got an average certified radius of 0.156 on CIFAR-10. Nontrivial, but still quite loose. The gradient norm varies from image to image, and we'd used a single bound for *all* of them!
+
+Our second idea was to apply randomized smoothing to the classifier itself. And here we ran into a rather funny problem. Our diffusion model had spent its entire life denoising noisy images, but the classifier we'd derived from it was designed to classify *clean* images!
+
+So let's go through the very same derivation again. This time we want $p(y\mid x_t)$ instead of $p(y\mid x_0)$. By Bayes' rule, we now need $\log p(x_t\mid y)$. Derive an ELBO for *that*, use it to approximate the log-likelihood, and we have our **Noised Diffusion Classifier (NDC)**.
 
 #### How much of this really depends on the Gaussian?
 
-I could differentiate the Gaussian density, and I knew exactly what happened when I projected it onto a line. Now suppose my input is a sentence, and I add noise by randomly replacing some tokens. What am I supposed to differentiate?
+Now suppose my input is a sentence, and I add noise by randomly replacing some tokens. What am I supposed to differentiate?
 
-Fortunately, we can still ask the same question: *What is the worst possible function you could give me?*
+Let's go back to the question we were actually trying to answer. Suppose I know that the smoothed function takes the value $p_A$ at $x$. If I change $x$ to $x'$, **how small can the new value possibly be?**
 
-Suppose a binary classifier outputs 1 on 90% of the noisy copies of a sentence. If I change one token and repeat the experiment, how low could that percentage go?
+Write out the two expectations. For a fixed $x'$, we're looking for the worst possible function $f$:
 
-It turns out that for **any discrete noise distribution**, finding the worst such classifier is a 0–1 knapsack problem. If we allow the function to take any value between 0 and 1, it becomes a fractional knapsack problem. That's how we generalized randomized smoothing beyond Gaussian noise to language models.
+$$\begin{aligned}
+\min_{0\leq f\leq 1}\quad &\sum_z f(z)\,p(z\mid x')\\
+\text{subject to}\quad &\sum_z f(z)\,p(z\mid x)=p_A.
+\end{aligned}$$
+
+Doesn't this look familiar? Each possible noisy sentence $z$ is an item. Its weight is $p(z\mid x)$, and $f(z)$ is the fraction of the item we take. We have to fill a knapsack of capacity $p_A$ at the lowest possible cost.
+
+It's quite easy to get confused about which way to sort the items. Here's how I like to think about it. We're **trading probability for probability**. For every unit of probability at $x$, how much probability do we get at $x'$?
+
+$$\text{Exchange rate}=\frac{p(z\mid x')}{p(z\mid x)}.$$
+
+We're looking for the worst case, so we want to get as little as possible! So we start with the *lowest* exchange rate and work our way up. That's **fractional knapsack**.
+
+But what if $f$ can only output 0 or 1? Then we either take an item or leave it. We're solving a **0–1 knapsack problem**!
+
+Did we use the Gaussian distribution anywhere in this argument? This works for *any discrete noise distribution*!
 
 #### Robust Classification via a Single Diffusion Model
 **Huanran Chen**, Yinpeng Dong, Zhengyi Wang, Jun Zhu
@@ -657,33 +693,34 @@ People whose work has shaped mine:
 The researchers listed as my role models have produced work that I deeply admire and have learned immensely from. My goal is to create research that is equally interesting, insightful and impactful—I aspire to follow in their footsteps.
 
 
-<span class='anchor' id='personality'></span>
-<span class='anchor' id='beyond-research'></span>
+<div class="personal-notes" id="personality" markdown="1">
 
-## Beyond Research
+<h2 id="beyond-research"><span aria-hidden="true">🔥</span> Beyond Research</h2>
 
-I'm an INTP 7w6 with an insatiable curiosity about the world, the universe, and almost everything in between. Neural networks just happen to be the part of this fascinating world that I get to study for a living.
+I'm an INTP 7w6 with an insatiable curiosity about the world, the universe, and almost everything in between.<span aria-hidden="true">&nbsp;🌌</span> Neural networks just happen to be the part of this fascinating world that I get to study for a living.
 
-Beyond my love for science, my second greatest passion is hiking. Interestingly, navigating complex and beautiful physical landscapes often gives me inspiration for understanding optimizer trajectories and loss landscapes! But more fundamentally, I am drawn to nature, the unconstrained freedom of the outdoors, simple joys, and easygoing, authentic relationships.
+Beyond my love for science, my second greatest passion is hiking.<span aria-hidden="true">&nbsp;🥾</span> Interestingly, navigating complex and beautiful physical landscapes often gives me inspiration for understanding optimizer trajectories and loss landscapes! But more fundamentally, I am drawn to nature, the unconstrained freedom of the outdoors, simple joys, and easygoing, authentic relationships.
 
-I founded the THU CollegeAI Hiker community, where we organize weekly hiking trips. I absolutely love meeting people with different personalities and discovering how differently we perceive the very same world. If you'd like to join our hikes or simply want to chat, feel free to add my WeChat: `ScientificML`!
+I founded the THU CollegeAI Hiker community, where we organize weekly hiking trips. I absolutely love meeting people with different personalities and discovering how differently we perceive the very same world. If you'd like to join our hikes or simply want to chat, feel free to add my WeChat: *ScientificML*!<span aria-hidden="true">&nbsp;👋</span>
 
-I am also deeply fascinated by history, particularly periods of extraordinary chaos and transformation, such as the 魏晋南北朝, 五胡十六国, and 五代十国. I often find myself wondering how, amidst such overwhelming chaos, entirely new social and political orders could emerge. My historical idol is 宇文泰. I deeply admire his extraordinary rationality, resilience, and ability to navigate seemingly hopeless situations with remarkable composure.
+I am also deeply fascinated by history, particularly periods of extraordinary chaos and transformation, such as the 魏晋南北朝, 五胡十六国, and 五代十国.<span aria-hidden="true">&nbsp;📜</span> I often find myself wondering how, amidst such overwhelming chaos, entirely new social and political orders could emerge. My historical idol is 宇文泰. I deeply admire his extraordinary rationality, resilience, and ability to navigate seemingly hopeless situations with remarkable composure.
 
-I am not a particularly materialistic person. A simple life, filled with intellectual adventures, beautiful landscapes, and warm friendships, is perhaps my idea of happiness. As for material pleasures, McDonald's and KFC have already done a remarkably good job of keeping me happy.
+I am not a particularly materialistic person. A simple life, filled with intellectual adventures, beautiful landscapes, and warm friendships, is perhaps my idea of happiness. As for material pleasures, McDonald's and KFC have already done a remarkably good job of keeping me happy.<span aria-hidden="true">&nbsp;🍔🍗</span>
 
-There are so many interesting things in this world, and so little time to explore them all.
+*There are so many interesting things in this world, and so little time to explore them all.*<span aria-hidden="true">&nbsp;✨</span>
+{: .personal-signoff}
 
+<h2 id="contact"><span aria-hidden="true">📧</span> Contact</h2>
 
-<span class='anchor' id='contact'></span>
-
-## Contact
-
-I truly believe that great ideas and improvements come from open discussions and debates in academia. If you have any thoughts, disagreements with my work, or fresh ideas you'd like to share, I'd be really grateful to hear from you.
+I truly believe that great ideas and improvements come from open discussions and debates in academia.<span aria-hidden="true">&nbsp;💬</span> If you have any thoughts, disagreements with my work, or fresh ideas you'd like to share, I'd be really grateful to hear from you.
 
 If you've got any questions about my research or if you've tried reaching out through GitHub issues and haven't heard back, please don't hesitate to drop me an email. I’m always here to chat or help out in any way I can.
 
-**If you are inclined to discuss publication or citation numbers, rely on numerical indicators to quantify individuals, or compare me to others, please refrain from contacting me. I am only interested in discussing intriguing problems and insights, not metrics.**
+If you are inclined to discuss publication or citation numbers, rely on numerical indicators to quantify individuals, or compare me to others, please refrain from contacting me. **I am only interested in discussing intriguing problems and insights, not metrics.**
 
-- Preferred: [huanran.chen@outlook.com](mailto:huanran.chen@outlook.com)
-- Academic: [chenhr25@mails.tsinghua.edu.cn](mailto:chenhr25@mails.tsinghua.edu.cn)
+<p class="contact-emails">
+  <span>Preferred: <a href="mailto:huanran.chen@outlook.com">huanran.chen@outlook.com</a></span>
+  <span>Academic: <a href="mailto:chenhr25@mails.tsinghua.edu.cn">chenhr25@mails.tsinghua.edu.cn</a></span>
+</p>
+
+</div>
