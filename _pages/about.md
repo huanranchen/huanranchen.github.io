@@ -52,49 +52,28 @@ I do research only for fun. Right now, I am especially interested in three quest
 To me, the ultimate compliment is simply: “Your work is interesting.”
 {: .compliment}
 
-<h2 id="selected-work"><span aria-hidden="true">⭐</span> Selected Work</h2>
+<div class="personal-notes" id="personality" markdown="1">
 
-<p class="section-intro">A quick route through the papers that best represent my research. Longer explanations and the connections between them appear in <a href="#research-stories" target="_self">Research Stories</a>.</p>
+<h2 id="beyond-research"><span aria-hidden="true">🔥</span> Beyond Research: My Personality</h2>
 
-<div class="selected-work-grid">
-  <article class="selected-work-item">
-    <div class="selected-work-meta">NEURIPS · 2026</div>
-    <h3>Nexus: Same Pretraining Loss, Better Downstream Generalization via Common Minima</h3>
-    <p>Models with indistinguishable pretraining loss can generalize very differently; Nexus follows the exact same loss curve while substantially improving downstream performance by steering optimization toward common minima.</p>
-    <div class="selected-work-links"><a href="https://arxiv.org/abs/2604.09258">Paper</a><a href="https://github.com/huanranchen/NexusPretraining">Code</a><a href="https://www.bilibili.com/video/BV15c416WEMf/">Video</a></div>
-  </article>
-  <article class="selected-work-item">
-    <div class="selected-work-meta">ICLR · 2026</div>
-    <h3>Unveiling the Basin-Like Loss Landscape in Large Language Models</h3>
-    <p>Across LLMs from 0.5B to 14B, training produces widening basins in which widely different parameters still generate diverse but consistently correct—or safe—answers.</p>
-    <div class="selected-work-links"><a href="https://arxiv.org/abs/2505.17646">Paper</a><a href="https://zhuanlan.zhihu.com/p/1920616505151845374">Blog</a></div>
-  </article>
-  <article class="selected-work-item">
-    <div class="selected-work-meta">ICLR · 2024</div>
-    <h3>Rethinking Model Ensemble in Transfer-based Adversarial Attacks</h3>
-    <p>Even when every surrogate reaches zero training loss, their transferability differs sharply; gradient closeness explains the gap and directly yields stronger black-box attacks.</p>
-    <div class="selected-work-links"><a href="https://arxiv.org/abs/2303.09105">Paper</a><a href="https://zhuanlan.zhihu.com/p/680197033">Blog</a></div>
-  </article>
-  <article class="selected-work-item">
-    <div class="selected-work-meta">ICML · 2024</div>
-    <h3>Robust Classification via a Single Diffusion Model</h3>
-    <p>A single diffusion model, trained only to denoise and without adversarial training, can serve directly as a classifier robust to both adversarial and out-of-distribution inputs.</p>
-    <div class="selected-work-links"><a href="https://arxiv.org/abs/2305.15241">Paper</a><a href="https://www.bilibili.com/video/BV1sk4y1S7pv/">Video</a></div>
-  </article>
-  <article class="selected-work-item">
-    <div class="selected-work-meta">NEURIPS · 2024</div>
-    <h3>Diffusion Models are Certifiably Robust Classifiers</h3>
-    <p>We prove that diffusion models are unattackable within a certified radius, achieving 70.7% certified accuracy at an ℓ₂ radius of 0.5.</p>
-    <div class="selected-work-links"><a href="https://arxiv.org/abs/2402.02316">Paper</a><a href="https://zhuanlan.zhihu.com/p/12592746504">Blog</a></div>
-  </article>
-  <article class="selected-work-item">
-    <div class="selected-work-meta">TMLR · 2026</div>
-    <h3>Towards the Worst-case Robustness of Large Language Models</h3>
-    <p>Under strict white-box evaluation, existing LLM defenses—including adversarial training—fall to 0% robustness; our universal certificate reaches radius 2.00 against a Bayesian ceiling of 2.10.</p>
-    <div class="selected-work-links"><a href="https://arxiv.org/abs/2501.19040">Paper</a><a href="https://zhuanlan.zhihu.com/p/21266930786">Blog</a></div>
-  </article>
+I'm an INTP 7w6 with an insatiable curiosity about the world, the universe, and almost everything in between.<span aria-hidden="true">&nbsp;🌌</span> Neural networks just happen to be the part of this fascinating world that I get to study for a living.
+
+As a kid, I loved digging little canals between puddles after the rain, just to see how the water would flow.
+
+Actually, I still do.
+
+Beyond my love for science, my second greatest passion is hiking.<span aria-hidden="true">&nbsp;🥾</span> Interestingly, navigating complex and beautiful physical landscapes often gives me inspiration for understanding optimizer trajectories and loss landscapes! But more fundamentally, I am drawn to nature, the unconstrained freedom of the outdoors, simple joys, and easygoing, authentic relationships.
+
+I founded the THU CollegeAI Hiker community, where we organize weekly hiking trips. I absolutely love meeting people with different personalities and discovering how differently we perceive the very same world. If you'd like to join our hikes or simply want to chat, feel free to add my WeChat: *ScientificML*!<span aria-hidden="true">&nbsp;👋</span>
+
+I am also deeply fascinated by history, particularly periods of extraordinary chaos and transformation, such as the 魏晋南北朝, 五胡十六国, and 五代十国.<span aria-hidden="true">&nbsp;📜</span> I often find myself wondering how, amidst such overwhelming chaos, entirely new social and political orders could emerge. My historical idol is 宇文泰. I deeply admire his extraordinary rationality, resilience, and ability to navigate seemingly hopeless situations with remarkable composure.
+
+I am not a particularly materialistic person. A simple life, filled with intellectual adventures, beautiful landscapes, and warm friendships, is perhaps my idea of happiness. As for material pleasures, McDonald's and KFC have already done a remarkably good job of keeping me happy.<span aria-hidden="true">&nbsp;🍔🍗</span>
+
+*There are so many interesting things in this world, and so little time to explore them all.*<span aria-hidden="true">&nbsp;✨</span>
+{: .personal-signoff}
+
 </div>
-
 
 <div id="publications"></div>
 
@@ -695,24 +674,6 @@ People whose work has shaped mine:
 
 The researchers listed as my role models have produced work that I deeply admire and have learned immensely from. My goal is to create research that is equally interesting, insightful and impactful—I aspire to follow in their footsteps.
 
-
-<div class="personal-notes" id="personality" markdown="1">
-
-<h2 id="beyond-research"><span aria-hidden="true">🔥</span> Beyond Research</h2>
-
-I'm an INTP 7w6 with an insatiable curiosity about the world, the universe, and almost everything in between.<span aria-hidden="true">&nbsp;🌌</span> Neural networks just happen to be the part of this fascinating world that I get to study for a living.
-
-Beyond my love for science, my second greatest passion is hiking.<span aria-hidden="true">&nbsp;🥾</span> Interestingly, navigating complex and beautiful physical landscapes often gives me inspiration for understanding optimizer trajectories and loss landscapes! But more fundamentally, I am drawn to nature, the unconstrained freedom of the outdoors, simple joys, and easygoing, authentic relationships.
-
-I founded the THU CollegeAI Hiker community, where we organize weekly hiking trips. I absolutely love meeting people with different personalities and discovering how differently we perceive the very same world. If you'd like to join our hikes or simply want to chat, feel free to add my WeChat: *ScientificML*!<span aria-hidden="true">&nbsp;👋</span>
-
-I am also deeply fascinated by history, particularly periods of extraordinary chaos and transformation, such as the 魏晋南北朝, 五胡十六国, and 五代十国.<span aria-hidden="true">&nbsp;📜</span> I often find myself wondering how, amidst such overwhelming chaos, entirely new social and political orders could emerge. My historical idol is 宇文泰. I deeply admire his extraordinary rationality, resilience, and ability to navigate seemingly hopeless situations with remarkable composure.
-
-I am not a particularly materialistic person. A simple life, filled with intellectual adventures, beautiful landscapes, and warm friendships, is perhaps my idea of happiness. As for material pleasures, McDonald's and KFC have already done a remarkably good job of keeping me happy.<span aria-hidden="true">&nbsp;🍔🍗</span>
-
-*There are so many interesting things in this world, and so little time to explore them all.*<span aria-hidden="true">&nbsp;✨</span>
-{: .personal-signoff}
-
 <h2 id="contact"><span aria-hidden="true">📧</span> Contact</h2>
 
 I truly believe that great ideas and improvements come from open discussions and debates in academia.<span aria-hidden="true">&nbsp;💬</span> If you have any thoughts, disagreements with my work, or fresh ideas you'd like to share, I'd be really grateful to hear from you.
@@ -725,5 +686,3 @@ If you are inclined to discuss publication or citation numbers, rely on numerica
   <span>Preferred: <a href="mailto:huanran.chen@outlook.com">huanran.chen@outlook.com</a></span>
   <span>Academic: <a href="mailto:chenhr25@mails.tsinghua.edu.cn">chenhr25@mails.tsinghua.edu.cn</a></span>
 </p>
-
-</div>

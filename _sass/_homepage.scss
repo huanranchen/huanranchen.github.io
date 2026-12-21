@@ -253,45 +253,6 @@ a:focus-visible, summary:focus-visible, #site-nav button:focus-visible {
   text-wrap: balance;
 }
 
-// Publications
-.section-intro { color: $muted; }
-.selected-work-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(315px, 1fr));
-  gap: 1.4em 2.2em;
-  margin-top: 1.5em;
-  @media (max-width: 360px) { grid-template-columns: 1fr; }
-}
-
-.selected-work-item {
-  display: flex;
-  flex-direction: column;
-  padding-top: 1em;
-  border-top: 1px solid $rule;
-  h3 {
-    margin: 0.25em 0 0.4em;
-    font: 650 18px/1.35 $ui;
-    letter-spacing: -0.01em;
-    text-wrap: pretty;
-  }
-  p { color: $muted; font-size: 15px; line-height: 1.55; margin-bottom: 0.65em; }
-}
-.selected-work-meta {
-  color: $pine;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-}
-.selected-work-links {
-  margin-top: auto;
-  display: flex;
-  gap: 1.2em;
-  a {
-    padding-block: 0.22em;
-    font: 600 14px/1.5 $ui;
-  }
-}
-
 // The three research stories
 .page__content > h3 {
   margin: 1.35em 0 0.4em;
@@ -403,5 +364,4 @@ a:focus-visible, summary:focus-visible, #site-nav button:focus-visible {
   #main { display: block; }
   .masthead, .sidebar { display: none; }
   .page__content h2 { padding-top: 1em; }
-  .selected-work-item { break-inside: avoid; }
 }
