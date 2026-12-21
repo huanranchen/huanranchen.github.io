@@ -36,9 +36,9 @@ I'm a PhD student at TSAIL (Fall 2025), advised by Prof. [Jun Zhu](https://ml.cs
 
 I do research largely for fun. Right now, I am especially interested in three questions:
 
-- Which coarse variables and phase structure govern discrete optimization dynamics beyond gradient flow?
-- How does optimization geometry couple to generalization?
-- Which mechanisms survive controlled small-scale LLM pretraining experiments and support reliable interventions?
+- **Optimization.** What is the *minimal state* needed to quantitatively describe the optimization dynamics of deep neural networks?
+- **Generalization.** Which physical quantities are associated with generalization, and can we test their causal roles through controlled *interventions*?
+- **Practice.** Can these theories reveal ways to improve LLM pretraining that our current understanding *wouldn’t suggest*?
 
 To me, the ultimate compliment is simply: “Your work is interesting.”
 
@@ -94,12 +94,12 @@ To me, the ultimate compliment is simply: “Your work is interesting.”
 
 ## Research Stories
 
-The sections below explain how the papers connect: what I observed, which mechanism I proposed, and what intervention or theorem tested it.
+When I listen to a research talk, I am often just as curious about how the speaker came up with the question as I am about how they answered it. Here are a few stories of my own.
 
 ### Implicit Bias of Closeness
 
 <details class="research-story" markdown="1">
-<summary><strong>Read the full story: Closeness &amp; Optimization</strong></summary>
+<summary><strong>Read the full story: Closeness &amp; Generalization</strong></summary>
 
 Generalization is my central problem in machine learning. In deep learning, I believe it is **deeply entangled with optimization**, rather than cleanly separable through the traditional bias-variance picture.
 
@@ -110,13 +110,26 @@ I have been greatly inspired by previous work on the relationship between sharpn
   <br>
 </p>
 
-The intuition for "closeness" struck me one day while visualizing the loss landscapes of multiple tasks. Take LLM pre-training, for example: the model optimizes an averaged loss across diverse data sources. However, I realized that achieving a low total training loss isn't the whole story. As illustrated in the figure above, two completely different types of minimizers can yield the **exact same training loss**. But a minimizer that lies geometrically **"close" to all individual task minima (the intersection)** inherently captures the **shared underlying structure**, leading to **significantly better downstream generalization** than a distant minimizer (the sum).
+At the time, I was wondering: *Apart from sharpness, what else in the loss landscape might matter for generalization?* I spent quite a while just staring at plots like the one above. I had been looking at the shape of each curve. What eventually caught my eye was **how far apart their minima were**.
 
-I further discovered that this geometric closeness is strictly upper-bounded by **gradient closeness**. Intuitively, if the gradients of each loss always share the same direction, their respective minimizers must be exactly the same. Moreover, gradient closeness serves as a powerful proxy for generalization, as demonstrated by the first-order approximation:
+Try sliding the blue curve (an unseen task) horizontally while keeping the red and orange curves (the training tasks) fixed. Neither the training loss nor the sharpness of the blue curve changes. Yet the downstream loss at the trained model can change dramatically. This was my intuition for **closeness**.
 
-$$\underbrace{\mathcal{L}_{\mathcal{T}}(\boldsymbol{\theta}) - \mathcal{L}_{\mathcal{T}}(\boldsymbol{\theta}- \gamma \nabla \mathcal{L}_{\text{train}}(\boldsymbol{\theta})) }_{\text{decrease of downstream loss after one GD step on training set}} = \gamma \nabla \mathcal{L}_{\text{train}}(\boldsymbol{\theta})^\top \nabla \mathcal{L}_{\mathcal{T}}(\boldsymbol{\theta}) + O(\gamma^2).$$
+Only later did I try a Taylor expansion. Let $\theta^\star$ be a minimizer of a smooth downstream loss $\mathcal L_{\mathcal T}$, and let $v$ be the unit vector pointing from $\theta^\star$ to the trained parameters $\theta$. Expanding around $\theta^\star$ gives
 
-Thus, when I mention "closeness", it encompasses both geometric and gradient closeness. To explicitly optimize this, I proposed **closeness-aware second-order optimizers** (such as **CWA** and its recent evolution, **Nexus**). 
+$$\mathcal L_{\mathcal T}(\theta)-\mathcal L_{\mathcal T}(\theta^\star) = \frac{1}{2}\underbrace{\lVert\theta-\theta^\star\rVert_2^2}_{\text{closeness}}\cdot\underbrace{v^\top\nabla^2\mathcal L_{\mathcal T}(\xi)\,v}_{\text{directional sharpness}}.$$
+
+For some $\xi$ on the line segment between $\theta^\star$ and $\theta$, this equality is exact. That's what I mean when I say **closeness and sharpness are complete**: together, they account for the entire excess loss on a given task.
+
+But how could I *optimize* closeness? Even measuring it on the training tasks would require solving a separate optimization problem for each task. This led me to **gradient closeness**. Under the assumptions of [Theorem 3.1 in Nexus](https://arxiv.org/pdf/2604.09258#page=6), we can upper-bound the mean squared distance to the individual task minima in terms of how much their gradients disagree.
+
+There's another reason I like gradient closeness. It gives a very simple answer to the question: *If I take one gradient step on the training loss, how much does it help an unseen task?*
+
+$$\begin{aligned}
+&\mathcal L_{\mathcal T}(\theta)-\mathcal L_{\mathcal T}(\theta-\gamma\nabla\mathcal L_{\text{train}}(\theta))\\
+&\quad=\gamma\,\underbrace{\nabla\mathcal L_{\text{train}}(\theta)^\top\nabla\mathcal L_{\mathcal T}(\theta)}_{\text{gradient alignment}}+O(\gamma^2).
+\end{aligned}$$
+
+Of course, I don't have the gradient of an unseen task! But I can measure how much a step on one training task helps another. **If I encourage gradients to align across training tasks, will they also align better with the gradients of unseen tasks?** This is the idea behind **CWA** and, later, **Nexus**.
 
 <p align="center">
   <img src="/images/papers/nexus/nexus_algo.png" width="80%" alt="Overview of the Nexus optimization algorithm" loading="lazy" decoding="async">
