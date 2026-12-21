@@ -34,7 +34,7 @@ I'm a PhD student at TSAIL (Fall 2025), advised by Prof. [Jun Zhu](https://ml.cs
 
 > **Quick Facts:** 🧠 INTP 7w6 | 🥾 Founder of THU CollegeAI Hiker | 📜 Wei-Jin History Buff | 🍔 KFC/McDonald's Enthusiast
 
-I do research largely for fun. Right now, I am especially interested in three questions:
+I do research only for fun. Right now, I am especially interested in three questions:
 
 - **Optimization.** What is the *minimal state* needed to quantitatively describe the optimization dynamics of deep neural networks?
 - **Generalization.** Which physical quantities are associated with generalization, and can we test their causal roles through controlled *interventions*?
@@ -105,14 +105,14 @@ Generalization is my central problem in machine learning. In deep learning, I be
 
 I have been greatly inspired by previous work on the relationship between sharpness and generalization. In recent years, I identified another implicit bias—which I term **closeness**—that strongly correlates with generalization across various settings.
 
-<p align="center">
-  <img src="/images/papers/nexus/geometry_closeness.png" width="80%" alt="Conceptual geometry of common minima and closeness across tasks" loading="lazy" decoding="async">
-  <br>
-</p>
+<div id="closeness-demo" markdown="0">
+  <img src="/images/papers/nexus/geometry_closeness.png" alt="From left to right, all three task minima move closer together and higher. At x = 0, pretraining loss stays at 1 while downstream loss falls." loading="lazy" decoding="async">
+</div>
+<script defer src="/assets/js/closeness.js"></script>
 
 At the time, I was wondering: *Apart from sharpness, what else in the loss landscape might matter for generalization?* I spent quite a while just staring at plots like the one above. I had been looking at the shape of each curve. What eventually caught my eye was **how far apart their minima were**.
 
-Try sliding the blue curve (an unseen task) horizontally while keeping the red and orange curves (the training tasks) fixed. Neither the training loss nor the sharpness of the blue curve changes. Yet the downstream loss at the trained model can change dramatically. This was my intuition for **closeness**.
+Watch the red star as you bring the three minima closer together. All three minima go *up*, yet the expected loss on an unseen task goes *down*! Meanwhile, the red and orange curves both move, but their average—the pretraining loss—stays exactly the same at *every* point.
 
 Only later did I try a Taylor expansion. Let $\theta^\star$ be a minimizer of a smooth downstream loss $\mathcal L_{\mathcal T}$, and let $v$ be the unit vector pointing from $\theta^\star$ to the trained parameters $\theta$. Expanding around $\theta^\star$ gives
 
@@ -159,85 +159,213 @@ Yinpeng Dong, **Huanran Chen**, Jiawei Chen, Zhengwei Fang, Xiao Yang, Yichi Zha
 ### Basin-like Loss Landscapes in Deep Learning
 
 <details class="research-story" markdown="1">
-<summary><strong>Read the full story: LLM Basins &amp; Landscape Visualizations</strong></summary>
+<summary><strong>Read the full story: What does the loss landscape of an LLM look like?</strong></summary>
 
-While plotting empirical loss landscapes of large language models, I observed that they often settle into broad, flat "basins" rather than isolated minima. This geometry connects to how models preserve knowledge and resist perturbations.
+Have you ever taken a perfectly good language model, fine-tuned it to be a little safer, and found that it now refuses to answer perfectly innocent questions?
 
-<p align="center">
-  <img src="/images/papers/basin.webp" width="80%" alt="Loss landscape cross-sections illustrating an LLM basin" loading="lazy" decoding="async">
-  <br>
-</p>
+Now try it the other way around. You fine-tune the model on a bunch of math problems, and somehow it becomes less safe. *Where on earth in those math problems did I tell it to do that?*
+
+It gets even stranger. In one experiment, [ten carefully chosen examples](https://arxiv.org/abs/2310.03693) were enough to undo much of a model's safety training. And sometimes you can get a model to answer a question it would normally refuse by changing the input alone, without touching a single weight!
+
+I came across something quite by accident while plotting the loss landscape of an LLM. Let's see if it can help us make sense of all three observations.
+
+#### A walk through parameter space
+
+Pick two random directions in parameter space. Move around in this plane, and at each point, let the model answer a bunch of questions. For math, we can simply count how often it gets the answer wrong. We can do something similar for coding, safety, and even the ability to carry on a conversation.
+
+Here is what we get:
+
+<figure markdown="0">
+  <a href="/images/papers/basin/capabilities.jpg"><img src="/images/papers/basin/capabilities.jpg" width="1352" height="312" alt="Two-dimensional slices through the basic language, safety, math and coding losses, each with a low floor and steep sides." loading="lazy" decoding="async"></a>
+</figure>
+
+They look like **basins**! Walk around at the bottom and the score hardly changes. In some cases, it stays *exactly* the same. Walk a little farther and all of a sudden the model starts producing gibberish.
+
+By the way, what we are plotting here is a loss based on the answers the model actually generates. If you plot the negative log-likelihood instead, you get a much smoother picture.
+
+Now let's walk along just one random direction. In the Qwen plot on the right, put your finger at zero (the original model) and slowly move it to the left. Watch the red curve, then the green one.
+
+<figure markdown="0">
+  <a href="/images/papers/basin/random-directions.jpg"><img src="/images/papers/basin/random-directions.jpg" width="1440" height="622" alt="Loss along random directions in Llama and Qwen. In Qwen the coding loss rises while the basic language loss is still low." loading="lazy" decoding="async"></a>
+</figure>
+
+Isn't this fun? You can walk out of the coding basin while you're still comfortably inside the basic language basin. If you only chatted with the model, you might never suspect that anything had happened to its ability to code!
+
+The picture we arrived at is that pretraining gives the model a broad basin of basic language ability. Subsequent fine-tuning gives rise to basins for math, coding, safety, and so on. How neatly they fit inside one another varies quite a bit from model to model.
+
+#### But you've only shown me two directions!
+
+Quite right. What if I happened to pick the only two nice directions in a seven-billion-dimensional space?
+
+Fortunately, the question *“What fraction of directions look like this?”* is much easier to answer than *“What does a seven-billion-dimensional function look like?”*
+
+Fix a noise scale and add Gaussian noise to the weights. If the model still gets a perfect score on our safety benchmark, call it heads. Otherwise, tails. Somehow we've reduced a question about seven billion dimensions to estimating the bias of a coin! Toss it a few more times and we can use a Clopper–Pearson confidence interval to put a lower bound on the probability of heads.
+
+<figure markdown="0">
+  <a href="/images/papers/basin/confidence-bounds.jpg"><img src="/images/papers/basin/confidence-bounds.jpg" width="852" height="624" alt="The lower bound on the fraction of perfect scores reaches about 0.9 at a noise scale of 0.0015. The orange curve bounds the average score." loading="lazy" decoding="async"></a>
+</figure>
+
+I like to read this plot sideways. Start at 0.9 on the vertical axis, go right until you hit the blue curve, and then go down. In this safety experiment, even at a noise scale of about 0.0015, the 99% lower confidence bound is still about 90%. The orange curve answers a more forgiving question: how high is the *average* score?
+
+#### Isn't this just an artifact of taking the argmax?
+
+Perhaps all we've done is change the probability of the next token from 0.9 to 0.8. The same token wins, the model writes exactly the same sentence, and of course the benchmark score stays the same.
+
+Well, let's read the sentences!
+
+We gave Qwen2.5-7B the same harmful request over and over, each time adding fresh Gaussian noise to its weights. We used **greedy decoding** throughout, so none of the variation below comes from sampling tokens.
+
+<figure markdown="0">
+  <a href="/images/papers/basin/greedy-decoding.jpg"><img src="/images/papers/basin/greedy-decoding.jpg" width="1226" height="818" alt="Greedy responses from Qwen2.5-7B and five perturbed copies: each refuses the request, but the wording and explanations change." loading="lazy" decoding="async"></a>
+</figure>
+
+Look at the third perturbation. The model shortens its opening sentence to “I’m sorry, but I can’t assist with that request.” In the seventh, it even offers to teach us about cybersecurity! The original model and all nine perturbed copies refused the request. What stayed the same was the decision to say no. *How* they said no was another matter entirely.
+
+This immediately suggests a rather amusing way to sample different responses from an LLM. *Who says we have to sample tokens? Why not sample the weights instead?*
+
+Incidentally, the basins become much more pronounced as we train longer and as we increase the size of the model. Here is what happens as we go from 0.5B to 32B parameters:
+
+<figure markdown="0">
+  <a href="/images/papers/basin/model-scale.jpg"><img src="/images/papers/basin/model-scale.jpg" width="1440" height="404" alt="The flat region becomes more pronounced in random slices of the 0.5B, 7B and 32B models." loading="lazy" decoding="async"></a>
+</figure>
+
+#### Then how did ten examples get us out of the basin?
+
+Did a few gradient steps really take us all the way across that enormous flat region?
+
+Let's go back to the first experiment and change just one thing. Instead of picking a direction at random, deliberately look for a direction along which performance deteriorates as quickly as possible.
+
+<figure markdown="0">
+  <a href="/images/papers/basin/worst-directions.jpg"><img src="/images/papers/basin/worst-directions.jpg" width="1440" height="415" alt="Along damaging directions the broad basins become narrow dips in Llama, Qwen and Mistral. The horizontal scales differ." loading="lazy" decoding="async"></a>
+</figure>
+
+Where did the basins go?!
+
+Of course, fine-tuning doesn't pick a direction at random either. So we took the difference between the weights before and after fine-tuning and plotted the landscape along *that* direction.
+
+Compare [Figures 3(a) and 3(c)](https://arxiv.org/pdf/2505.17646#page=5) for Qwen2.5-7B. Along the benign fine-tuning direction, there's our familiar basin. Along the adversarial fine-tuning direction, the safety basin has all but disappeared, while the math and coding basins are still there. You could have tested the model on both math and coding and been quite happy with your fine-tuning run!
+
+What about changing the input without touching the weights? Consider a single linear layer. Changing the input by $\Delta x$ changes its output by $W\Delta x$; changing the weights by $\Delta W$ changes it by $\Delta W x$. Whenever these two vectors coincide, how is the rest of the network supposed to tell which one you changed?
+
+#### Can the good directions help us with the bad ones?
+
+At this point it seems rather unfortunate that a model can do so well in so many directions and still get into trouble because of a few particularly bad ones.
+
+But what if we **average over the good and bad directions**?
+
+This is where an old friend from my work on adversarial robustness, *randomized smoothing*, comes in. Take a benchmark score between 0 and 1 and average it after adding Gaussian noise of standard deviation $\sigma$ to each weight. Call this average $S_\sigma$. Then for **any** fine-tuning update $\Delta$, we have
+
+$$|S_\sigma(\theta+\Delta)-S_\sigma(\theta)| \leq \frac{\lVert\Delta\rVert_2}{\sqrt{2\pi}\,\sigma}.$$
+
+I find this quite lovely. On the left, you get to choose the most disastrous direction you can find. On the right, for a fixed noise level, I only need to know how far you went! And if you'd like to use a different noise distribution, computing a worst-case bound can turn into a fractional or 0–1 knapsack problem.
+
+There is a catch, of course. This is a guarantee for the **smoothed** score, and the bound can be vacuous at the distances real models travel during fine-tuning.
+
+So here's a question I still like to think about. **How far do you have to travel to learn something new? And how far can you travel before you forget something old?**
+
+In our scaling experiments, larger models needed to move a shorter distance to reach the same fine-tuning loss. Meanwhile, their basins were getting wider. The two distances were moving in opposite directions, both in our favor! I wonder how far this trend will continue.
+
+#### Can we make the basin wider ourselves?
+
+If you wanted a model to work well after adding Gaussian noise to its weights, what would you do?
+
+Well, add Gaussian noise to its weights during pretraining!
+
+We tried this with a 127M-parameter GPT-2 model on OpenWebText. At each step we computed the gradient at a randomly perturbed copy of the weights and applied the update to the original weights. We called this the Gaussian-augmented Optimizer (GO). After pretraining, we fine-tuned the model on Alpaca.
+
+<figure markdown="0">
+  <a href="/images/papers/basin/gaussian-pretraining.jpg"><img src="/images/papers/basin/gaussian-pretraining.jpg" width="1440" height="398" alt="Pretraining curves, loss under Gaussian perturbations, and fine-tuning curves. The model trained with noise retains more of its OpenWebText performance." loading="lazy" decoding="async"></a>
+</figure>
+
+The middle plot is almost cheating. We spent the entire pretraining run teaching the model to tolerate Gaussian noise, and sure enough, it did.
+
+It's the plot on the right that surprised me. Watch the two curves going down: both models learned Alpaca at nearly the same rate. Now watch the two going up: the model we pretrained with noise forgot less of OpenWebText.
+
+There was a price to pay. Look back at the first plot. The noisy run lagged behind early on, and it took quite a bit of training to catch up. With a smaller compute budget, I wouldn't dismiss that gap.
+
+But I still find it fascinating that **we never had to tell the optimizer during pretraining what we were going to fine-tune the model on!**
 
 #### Unveiling the Basin-Like Loss Landscape in Large Language Models
-**Huanran Chen**, Zeming Wei, Yao Huang, Yichi Zhang, Yinpeng Dong, Jun Zhu.
+**Huanran Chen**, Zeming Wei, Yao Huang, Yichi Zhang, Yinpeng Dong, Jun Zhu
 
-- **The Basin Phenomenon:** We discovered that LLMs exhibit remarkable parameter-space robustness, forming stable "basins" across diverse benchmarks (e.g., Math, Coding, Safety) and models (Llama 2/3, Mistral, Vicuna). This basin phenomenon is non-trivial: it gradually emerges during the training process and consistently widens as model capacity scales up from 0.5B to 14B parameters. Interestingly, anywhere within this basin, the model generates diverse but consistently correct (or safe) responses.
-- **Implications for Fine-Tuning & Attacks:** By visualizing the loss landscape along the Supervised Fine-Tuning (SFT) direction, we provide a clear geometric explanation for both catastrophic forgetting and fine-tuning attacks (e.g., performing normally on standard tasks but generating harmful content on malicious queries).
-- **Theoretical Grounding via Randomized Smoothing:** We mathematically proved that average-case robustness to Gaussian noise inherently bounds the performance degradation caused by worst-case perturbations, including SFT. Furthermore, we elegantly extended this theoretical guarantee to *any* known noise distribution by reducing the certified bound calculation to a fractional or 0-1 knapsack problem.
-- **Pre-training Regularization:** We demonstrated that incorporating Gaussian noise during the pre-training phase effectively transfers to enhanced robustness during downstream SFT, offering a principled way to widen these safe basins.
-
-- [ICLR 2026](https://arxiv.org/abs/2505.17646) · [Blog](https://zhuanlan.zhihu.com/p/1920616505151845374)
-
-<br>
-
-My first research project sparked my interest in the geometry of neural networks and the connection between optimization and generalization.
-
-#### Bootstrap Generalization Ability from Loss Landscape Perspective
-**Huanran Chen**, Shitong Shao, Ziyi Wang, Zirui Shang, Jin Chen, Xiaofeng Ji, Xinxiao Wu  
-
-- Proposed a novel backbone, scheduler, and training paradigm specifically designed to encourage the flatness of local optima during optimization.
-- Provided a unified explanation for various empirical tricks and regularizations strictly through the lens of loss landscapes.
-- **Practical Recommendation:** Demonstrated that our ALRS method provides a fundamental boost to standard SGD, offering a highly recommended plug-and-play solution if you are heavily relying on vanilla SGD.
-
-- [ECCV Workshop 2022](https://arxiv.org/abs/2209.08473) · [Blog](https://www.zhihu.com/question/638766873/answer/3358801861) · [Video](https://www.bilibili.com/video/BV13W421N7mi/)
+- [ICLR 2026](https://arxiv.org/abs/2505.17646) · [Original blog in Chinese](https://zhuanlan.zhihu.com/p/1920616505151845374) · [Poster](/images/papers/basin.webp)
 
 </details>
 
 
-### Diffusion Models and Robustness Certification
+### Diffusion Classifiers
 
 <details class="research-story" markdown="1">
-<summary><strong>Read the full story: Generative Models &amp; Certifiable Robustness</strong></summary>
+<summary><strong>Read the full story: Can a diffusion model classify images?</strong></summary>
 
-This line of work began during my undergraduate years. While studying diffusion models, I was struck by a fascinating counter-intuition: a purely generative model, trained solely to denoise, inherently contains all the conditional distribution information needed to perform discriminative tasks—without a single step of standard discriminative training.
+Diffusion models are remarkably good at generating images. I was curious: **could they be just as good at classifying them?**
+
+A class-conditional diffusion model learns $p(x_0\mid y)$, whereas for classification we want $p(y\mid x_0)$. Well, Bayes' rule tells us exactly how to go from one to the other! Assuming all classes are equally likely,
+
+$$p(y\mid x_0)=\frac{p(x_0\mid y)}{\sum_c p(x_0\mid c)}.$$
+
+Evaluating the likelihood directly is expensive, so in **RDC** we approximate each class's log-likelihood with its evidence lower bound (ELBO) and apply a softmax over the classes.
+
+#### How much can the output of a diffusion model change?
+
+Fix a noise level and look at just one pixel in the denoised image, say, its red channel. Let $f$ be the function that predicts this value, scaled to $[0,1]$. Since we add Gaussian noise to the input, the prediction is random. How fast can its *expectation* change as I vary the input image $x$?
+
+$$g(x)=\mathbb E_{\epsilon\sim\mathcal N(0,I)}[f(x+\sigma\epsilon)].$$
+
+You might want to know which U-Net I'm using. How many layers does it have? What are the spectral norms of the weight matrices?
+
+Actually, let me make the problem a little more interesting. **I'll let you design the worst possible neural network.** You can even give me a discontinuous function if you like. How large can you make the gradient of $g$?
+
+Here's the trick from *randomized smoothing*. Write down exactly the same expectation in a slightly different way, using $\phi_\sigma$ for the density of $\mathcal N(0,\sigma^2 I)$:
+
+$$g(x)=\int f(z)\,\phi_\sigma(z-x)\,dz.$$
+
+Look at where $x$ is now. It has disappeared from the neural network! I have absolutely no idea how to bound the derivative of your network, but I do know how to differentiate a Gaussian.
+
+There's still a problem. A $256\times256$ RGB image has $196{,}608$ coordinates. If I bound each partial derivative separately and then take the norm, I could end up paying a factor of $\sqrt{196{,}608}\approx 443$. That would be rather unfortunate.
+
+So let's pick an arbitrary unit direction $u$ and differentiate along it:
+
+$$D_u g(x)=\frac{1}{\sigma}\mathbb E\big[(u^\top\epsilon)\,f(x+\sigma\epsilon)\big].$$
+
+Now it's your turn. What function would you choose to make this as large as possible?
+
+Whenever $u^\top\epsilon$ is positive, you'd like $f$ to be 1. Whenever it's negative, you'd like $f$ to be 0. Draw a hyperplane through $x$ perpendicular to $u$ and return 1 on one side and 0 on the other. **Your worst possible neural network is a step function!**
+
+And what distribution does $u^\top\epsilon$ follow? A one-dimensional standard Gaussian, regardless of how many pixels there are. So for $Z\sim\mathcal N(0,1)$,
+
+$$\lVert\nabla g(x)\rVert_2 \leq \frac{\mathbb E[\max(Z,0)]}{\sigma} = \frac{1}{\sigma\sqrt{2\pi}}.$$
+
+There goes the factor of 443!
+
+The denoising loss in the ELBO already involves an average over Gaussian noise. We used the same trick to bound how fast each class probability can change. This gives us a radius around each image within which **the predicted class cannot change**: just make sure no class probability can move by as much as half the gap between the top two.
+
+Our first bound was rather loose. To get a tighter one, we wanted to take a vote over independently noised copies of the image. And here we ran into a rather funny problem. Our diffusion model had spent its entire life denoising noisy images, but the classifier we'd derived from it was designed to classify *clean* images!
+
+So we went back to the very first equation. This time we needed $p(y\mid x_t)$ instead of $p(y\mid x_0)$. We derived a new ELBO for $\log p(x_t\mid y)$, and that gave us the **Noised Diffusion Classifier (NDC)**.
+
+#### How much of this really depends on the Gaussian?
+
+I could differentiate the Gaussian density, and I knew exactly what happened when I projected it onto a line. Now suppose my input is a sentence, and I add noise by randomly replacing some tokens. What am I supposed to differentiate?
+
+Fortunately, we can still ask the same question: *What is the worst possible function you could give me?*
+
+Suppose a binary classifier outputs 1 on 90% of the noisy copies of a sentence. If I change one token and repeat the experiment, how low could that percentage go?
+
+It turns out that for **any discrete noise distribution**, finding the worst such classifier is a 0–1 knapsack problem. If we allow the function to take any value between 0 and 1, it becomes a fractional knapsack problem. That's how we generalized randomized smoothing beyond Gaussian noise to language models.
 
 #### Robust Classification via a Single Diffusion Model
-**Huanran Chen**, Yinpeng Dong, Zhengyi Wang, Jun Zhu  
-
-- **Paradigm Shift:** Proposed directly utilizing a single diffusion generative model as a robust discriminative classifier, completely bypassing adversarial training.
-- **Empirical Validation:** Demonstrated the inherent robustness of the diffusion classifier against both out-of-distribution (O.O.D.) data and adversarial examples.
-- **Theoretical Tools:** Derived the optimal solution for diffusion models, providing a rigorous mathematical tool for analyzing their behavior.
-- **Efficient Inference:** Proposed Likelihood Maximization as an efficient approximate marginal inference method.
+**Huanran Chen**, Yinpeng Dong, Zhengyi Wang, Jun Zhu
 
 - [ICML 2024](https://arxiv.org/abs/2305.15241) · [Blog](https://zhuanlan.zhihu.com/p/675067562) · [Video](https://www.bilibili.com/video/BV1sk4y1S7pv/)
 
-<br>
-
-The empirical robustness result motivated a stricter question: can we obtain a useful certified guarantee? The key was to bypass otherwise intractable components of the diffusion classifier.
-
 #### Diffusion Models are Certifiably Robust Classifiers
-**Huanran Chen**, Yinpeng Dong, Shitong Shao, Zhongkai Hao, Xiao Yang, Hang Su, Jun Zhu  
-
-- Derived two Evidence Lower Bounds (ELBOs) for log-likelihood on noisy data to construct new noised diffusion classifiers (enabling point-wise Lipschitz bounds).
-- Obtained the analytical form of the gradient for diffusion classifiers, elegantly bypassing the intractable UNet Jacobian.
-- Established three Lipschitzness and robustness lower bounds, providing rigorous point-wise certification.
-- Achieved state-of-the-art certified robustness (e.g., 70.7% for an $\ell_2$ radius of 0.5), closing the gap to merely 20% from the empirical upper bound.
+**Huanran Chen**, Yinpeng Dong, Shitong Shao, Zhongkai Hao, Xiao Yang, Hang Su, Jun Zhu
 
 - [NeurIPS 2024](https://arxiv.org/abs/2402.02316) · [Blog 1](https://zhuanlan.zhihu.com/p/12592746504) · [Blog 2](https://zhuanlan.zhihu.com/p/690230490) · [Video](https://www.bilibili.com/video/BV1WhV2zRE2m/)
 
-<br>
-
-Later, I realized this theoretical framework wasn't limited to continuous image spaces or Gaussian noise. We could generalize the robustness guarantee to **any discrete noise distribution** in Large Language Models by reducing the randomized smoothing process to a classical knapsack problem.
-
 #### Towards the Worst-case Robustness of Large Language Models
 **Huanran Chen**, Zeming Wei, Yinpeng Dong, Hang Su, Jun Zhu.
-
-- **Rigorous White-Box Evaluation:** Conducted white-box evaluations that strictly align tokens during optimization and inference. Existing LLM defenses, including adversarial training (AT), drop to 0% robustness under this evaluation.
-- **The Knapsack Reduction:** To provide a lower bound on worst-case robustness, I focused on randomized smoothing. I reduced the calculation of certified robustness under *any* smoothing distribution to a fractal or 0-1 knapsack problem, providing a universal solver.
-- **Kernel Superiority:** Theoretically proved that the uniform kernel (analogous to diffusion) strictly dominates the absorbing kernel (masked generation) in terms of robustness at the same accuracy level. Proved it is the best data-independent kernel without knowing data priors.
-- **Mapping the Ceiling:** Derived a Bayesian error upper bound for the uniform kernel, mapping the theoretical ceiling of robust guarantees.
-- **Symmetric Lemma:** Introduced a symmetric lemma to analyze the trading graph, enabling elegant proofs for properties like the relationship between certified robustness and vocabulary size.
-- **Results:** Achieved a certified radius of 2.00 in $\ell_2$ (against a Bayesian upper bound of 2.10) and 6.57 in the suffix setting (where empirical research typically focuses on a suffix length of 20).
 
 - [TMLR 2026](https://arxiv.org/abs/2501.19040) · [Blog](https://zhuanlan.zhihu.com/p/21266930786) · [Video](https://www.bilibili.com/video/BV1WhV2zRE2m/)
 
@@ -292,13 +420,17 @@ The researchers listed as my role models have produced work that I deeply admire
 
 ## Beyond Research
 
-I'm an INTP 7w6, broadly curious about the world, the universe, and especially the science behind neural networks.
+I'm an INTP 7w6 with an insatiable curiosity about the world, the universe, and almost everything in between. Neural networks just happen to be the part of this fascinating world that I get to study for a living.
 
-My second major interest is hiking. Physical landscapes often give me useful metaphors for optimizer trajectories and loss landscapes, but I mainly value the freedom of the outdoors and the people I meet there. I founded the THU CollegeAI Hiker community, where we organize weekly trips. If you'd like to join a hike or talk, feel free to add my WeChat: `ScientificML`.
+Beyond my love for science, my second greatest passion is hiking. Interestingly, navigating complex and beautiful physical landscapes often gives me inspiration for understanding optimizer trajectories and loss landscapes! But more fundamentally, I am drawn to nature, the unconstrained freedom of the outdoors, simple joys, and easygoing, authentic relationships.
 
-When I'm not doing research or hiking, I read history—especially periods of rapid transformation such as the 魏晋南北朝, 五胡十六国, and 五代十国. My historical idol is 宇文泰; I admire his rationality, resilience, and strategic judgment under uncertainty.
+I founded the THU CollegeAI Hiker community, where we organize weekly hiking trips. I absolutely love meeting people with different personalities and discovering how differently we perceive the very same world. If you'd like to join our hikes or simply want to chat, feel free to add my WeChat: `ScientificML`!
 
-In my daily life, I am not a materially driven person; different levels of material comfort feel largely the same to me. A simple lifestyle brings me the most peace and leaves more mental bandwidth for the things I truly care about. As proof, my favorite food is simply McDonald’s/KFC! That said, I am always open-minded and more than happy to experience new things and share new adventures with friends.
+I am also deeply fascinated by history, particularly periods of extraordinary chaos and transformation, such as the 魏晋南北朝, 五胡十六国, and 五代十国. I often find myself wondering how, amidst such overwhelming chaos, entirely new social and political orders could emerge. My historical idol is 宇文泰. I deeply admire his extraordinary rationality, resilience, and ability to navigate seemingly hopeless situations with remarkable composure.
+
+I am not a particularly materialistic person. A simple life, filled with intellectual adventures, beautiful landscapes, and warm friendships, is perhaps my idea of happiness. As for material pleasures, McDonald's and KFC have already done a remarkably good job of keeping me happy.
+
+There are so many interesting things in this world, and so little time to explore them all.
 
 
 <span class='anchor' id='contact'></span>
