@@ -15,7 +15,7 @@ redirect_from:
 {% endif %}
 {% assign url = gsDataBaseUrl | append: "google-scholar-stats/gs_data_shieldsio.json" %}
 
-<span class='anchor' id='about-me'></span>
+<div id="about-me"></div>
 
 # Huanran Chen
 
@@ -32,22 +32,27 @@ I'm a PhD student at TSAIL (Fall 2025), advised by Prof. [Jun Zhu](https://ml.cs
   </div>
 </div>
 
-> **Quick Facts:** 🧠 INTP 7w6 | 🥾 Founder of THU CollegeAI Hiker | 📜 Wei-Jin History Buff | 🍔 KFC/McDonald's Enthusiast
+<div class="quick-facts">
+  <strong>Quick Facts:</strong>
+  <span>🧠 INTP 7w6</span>
+  <span>🥾 Founder of THU CollegeAI Hiker</span>
+  <span>📜 Wei-Jin History Buff</span>
+  <span>🍔 KFC/McDonald’s Enthusiast</span>
+</div>
 
 I do research only for fun. Right now, I am especially interested in three questions:
 
 - **Optimization.** What is the *minimal state* needed to quantitatively describe the optimization dynamics of deep neural networks?
 - **Generalization.** Which physical quantities are associated with generalization, and can we test their causal roles through controlled *interventions*?
 - **Practice.** Can these theories reveal ways to improve LLM pretraining that our current understanding *wouldn’t suggest*?
+{: .research-questions}
 
 To me, the ultimate compliment is simply: “Your work is interesting.”
+{: .compliment}
 
+<h2 id="selected-work"><span aria-hidden="true">⭐</span> Selected Work</h2>
 
-<span class='anchor' id='selected-work'></span>
-
-## Selected Work
-
-<p class="section-intro">A quick route through the papers that best represent my research. Longer explanations and the connections between them appear in <a href="#research-stories">Research Stories</a>.</p>
+<p class="section-intro">A quick route through the papers that best represent my research. Longer explanations and the connections between them appear in <a href="#research-stories" target="_self">Research Stories</a>.</p>
 
 <div class="selected-work-grid">
   <article class="selected-work-item">
@@ -89,14 +94,13 @@ To me, the ultimate compliment is simply: “Your work is interesting.”
 </div>
 
 
-<span class='anchor' id='publications'></span>
-<span class='anchor' id='research-stories'></span>
+<div id="publications"></div>
 
-## Research Stories
+<h2 id="research-stories"><span aria-hidden="true">🔭</span> Research Stories</h2>
 
 When I listen to a research talk, I am often just as curious about how the speaker came up with the question as I am about how they answered it. Here are a few stories of my own.
 
-### Implicit Bias of Closeness
+<h3 id="implicit-bias-of-closeness"><span aria-hidden="true">📝</span> Implicit Bias of Closeness</h3>
 
 <details class="research-story" markdown="1">
 <summary><strong>Read the full story: Closeness &amp; Generalization</strong></summary>
@@ -156,7 +160,7 @@ Yinpeng Dong, **Huanran Chen**, Jiawei Chen, Zhengwei Fang, Xiao Yang, Yichi Zha
 </details>
 
 
-### Basin-like Loss Landscapes in Deep Learning
+<h3 id="basin-like-loss-landscapes-in-deep-learning"><span aria-hidden="true">🏔️</span> Basin-like Loss Landscapes in Deep Learning</h3>
 
 <details class="research-story basin-story" markdown="1">
 <summary><strong>Read the full story: What does the loss landscape of an LLM look like?</strong></summary>
@@ -535,7 +539,7 @@ I'm very grateful to the following works for the inspiration. I've credited the 
 </details>
 
 
-### Diffusion Classifiers
+<h3 id="diffusion-classifiers"><span aria-hidden="true">🎨</span> Diffusion Classifiers</h3>
 
 <details class="research-story" markdown="1">
 <summary><strong>Read the full story: Can generative models discriminate, too?</strong></summary>
@@ -651,17 +655,16 @@ Did we use the Gaussian distribution anywhere in this argument? This works for *
 
 
 
-<span class='anchor' id='experience'></span>
+<div id="experience"></div>
 
-## Academic Experience
+<h2 id="academic-experience"><span aria-hidden="true">📖</span> Academic Experience</h2>
 
 - *2025–present*, PhD student at Tsinghua SAIL, advised by Prof. Jun Zhu
-- *2025–present*, Top Seed Intern at ByteDance
+- *2025–present*, Top Seed Intern on the Pretraining team at ByteDance Seed<br>
+  I love the atmosphere here! I especially admire my mentor Ke Shen's taste in research and the way he leads our team. And I love how well we all get along. (I've heard that kind of camaraderie is rare at Seed, though I honestly don't know if that's true.)
 
 
-<span class='anchor' id='projects'></span>
-
-## Projects
+<h2 id="projects"><span aria-hidden="true">💻</span> Projects</h2>
 
 I care about modular, readable, plug-and-play research code. My libraries include implementations of diffusion models such as EDM, DDIM, SDE, and DDPM; adversarial attacks such as SSA, CWA, and VMI; and defenses including adversarial training and DiffPure.
 
@@ -674,16 +677,14 @@ I care about modular, readable, plug-and-play research code. My libraries includ
 - [LLM Landscape](https://github.com/huanranchen/LLMLandscape)
 
 
-<span class='anchor' id='academic-service'></span>
-
-## Academic Service
+<h2 id="academic-service"><span aria-hidden="true">💼</span> Academic Service</h2>
 
 - Co-organizer: [FAI Seminar](https://www.fai-seminar.ac.cn/)
 - Co-organizer: [X-AGI](https://www.x-agi.cc/)
 - Journal Reviewer: T-PAMI, TMLR
 
 
-## People
+<h2 id="people"><span aria-hidden="true">🤝</span> People</h2>
 
 People whose work has shaped mine:
 
