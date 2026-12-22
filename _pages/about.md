@@ -647,7 +647,9 @@ Did we use the Gaussian distribution anywhere in this argument? This works for *
 
 <h2 id="projects"><span aria-hidden="true">💻</span> Projects</h2>
 
-I care about modular, readable, plug-and-play research code. My libraries include implementations of diffusion models such as EDM, DDIM, SDE, and DDPM; adversarial attacks such as SSA, CWA, and VMI; and defenses including adversarial training and DiffPure.
+When I read a paper, I often find myself wondering, “What if we changed just this one thing?”
+
+My philosophy of research code is simple: **if I change one line of math, I’d like to change just one line of code.**
 
 - [Awesome Physics of AI paper list](https://huanranchen.github.io/awesome-physics-of-ai/)
 - [Nexus pretraining package](https://github.com/huanranchen/NexusPretraining)
@@ -656,12 +658,12 @@ I care about modular, readable, plug-and-play research code. My libraries includ
 - [Adversarial Attacks on Object Detection](https://github.com/VDIGPKU/T-SEA)
 - [Landscape Visualization](https://github.com/huanranchen/Visualize-Loss-Landscape)
 - [LLM Landscape](https://github.com/huanranchen/LLMLandscape)
+{: .project-links}
 
 
 <h2 id="academic-service"><span aria-hidden="true">💼</span> Academic Service</h2>
 
-- Co-organizer: [FAI Seminar](https://www.fai-seminar.ac.cn/)
-- Co-organizer: [X-AGI](https://www.x-agi.cc/)
+- Co-organizer: [FAI Seminar](https://www.fai-seminar.ac.cn/) and [X-AGI](https://www.x-agi.cc/)
 - Journal Reviewer: T-PAMI, TMLR
 
 

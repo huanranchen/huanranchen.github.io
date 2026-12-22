@@ -340,7 +340,7 @@ a:focus-visible, summary:focus-visible, #site-nav button:focus-visible {
   em { color: $pine; font-style: normal; font-weight: 600; }
 }
 
-#projects + p + ul {
+.page__content .project-links {
   columns: 2 310px;
   column-gap: 2.5em;
   li { break-inside: avoid; margin-top: 0; }
