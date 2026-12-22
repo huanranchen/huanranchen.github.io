@@ -72,10 +72,14 @@ I particularly love listening to music while driving at night. Here are a few of
 
 <div class="night-drive-lyrics" lang="zh-Hans" markdown="0">
   <blockquote>
-    <p>若是月亮还没来，路灯也可照窗台<br>
-    照着白色的山茶花微微开</p>
-    <p>若是晨风还没来，晚风也可吹入怀<br>
-    吹着那一地树影温柔摇摆</p>
+    <p>若是月亮还没来<br>
+    路灯也可照窗台<br>
+    照着白色的山茶花<br>
+    微微开</p>
+    <p>若是晨风还没来<br>
+    晚风也可吹入怀<br>
+    吹着那一地树影<br>
+    温柔摇摆</p>
   </blockquote>
   <blockquote>
     <p>小村庄，月弯弯<br>
