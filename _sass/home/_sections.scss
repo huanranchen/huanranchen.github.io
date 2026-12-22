@@ -1,0 +1,84 @@
+// Experience and personal notes
+
+#academic-experience + ul {
+  list-style: none;
+  padding: 0 0 0 1.25em;
+  border-left: 1px solid #a9c9c3;
+  margin-left: 0.38em;
+  li {
+    position: relative;
+    margin-top: 1.25em;
+    &:before {
+      content: "";
+      position: absolute;
+      left: calc(-1.25em - 5px);
+      top: 0.55em;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: $pine;
+      box-shadow: 0 0 0 4px #fffefa;
+    }
+  }
+  em { color: $pine; font-style: normal; font-weight: 600; }
+}
+
+.page__content .project-links {
+  columns: 2 310px;
+  column-gap: 2.5em;
+  li { break-inside: avoid; margin-top: 0; }
+}
+
+.night-drive-lyrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  margin: 1.25em 0;
+  padding: 1.4em 0;
+  background: #fff7e7;
+  border-radius: 12px;
+  color: #544333;
+  text-align: center;
+  font: 17px/1.8 "Songti SC", STSong, SimSun, "Noto Serif CJK SC", serif;
+
+  blockquote {
+    margin: 0;
+    padding: 0 0.75em;
+    border: 0;
+    font-style: normal;
+  }
+  blockquote + blockquote { border-left: 1px solid #eedbb6; }
+  p { margin: 0; }
+  p + p { margin-top: 0.8em; }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+    font-size: 16px;
+    blockquote + blockquote {
+      margin: 1.2em 8% 0;
+      padding-top: 1.2em;
+      border-left: 0;
+      border-top: 1px solid #eedbb6;
+    }
+  }
+}
+
+.personal-notes .personal-signoff {
+  font-size: 23px;
+  max-width: 32em;
+}
+.contact-emails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em 1.75em;
+  padding-top: 1.2em;
+  border-top: 1px solid $rule;
+  overflow-wrap: anywhere;
+  a { font-weight: 600; }
+}
+
+@media print {
+  #main { display: block; }
+  .masthead, .sidebar { display: none; }
+  .page__content h2 { padding-top: 1em; }
+}

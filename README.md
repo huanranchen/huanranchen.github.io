@@ -1,72 +1,40 @@
+# Huanran Chen · [Personal homepage](https://huanranchen.github.io/)
 
-<h1 align="center">
-AcadHomepage
-</h1>
+This is a single Jekyll page. [`_pages/about.md`](_pages/about.md) sets the URL, redirects and section order. Edit the text in [`_includes/home/`](_includes/home/).
 
-<div align="center">
+## Where to edit
 
-[![](https://img.shields.io/github/stars/RayeRen/acad-homepage.github.io)](https://github.com/RayeRen/acad-homepage.github.io)
-[![](https://img.shields.io/github/forks/RayeRen/acad-homepage.github.io)](https://github.com/RayeRen/acad-homepage.github.io)
-[![](https://img.shields.io/github/issues/RayeRen/acad-homepage.github.io)](https://github.com/RayeRen/acad-homepage.github.io)
-[![](https://img.shields.io/github/license/RayeRen/acad-homepage.github.io)](https://github.com/RayeRen/acad-homepage.github.io/blob/main/LICENSE)  | [中文文档](./docs/README-zh.md) 
-</div>
+| On the site | Source |
+| --- | --- |
+| Introduction, research taste, quick facts, three questions | [intro.md](_includes/home/intro.md) |
+| Beyond Research, hiking, lyrics | [beyond-research.md](_includes/home/beyond-research.md) |
+| Research Stories opening and story order | [research-stories.md](_includes/home/research-stories.md) |
+| Stories and their paper lists | [Closeness](_includes/home/stories/closeness.md) · [Basin](_includes/home/stories/basin.md) · [Diffusion](_includes/home/stories/diffusion.md) |
+| Experience, projects and service | [Experience](_includes/home/experience.md) · [Projects](_includes/home/projects.md) · [Service](_includes/home/academic-service.md) |
+| People and contact details | [People](_includes/home/people.md) · [Contact](_includes/home/contact.md) |
+| Profile, social links and navigation | [Site settings](_config.yml) · [Navigation](_data/navigation.yml) |
 
-<p align="center">A Modern and Responsive Academic Personal Homepage</p>
+For a new story, follow the structure of [Closeness](_includes/home/stories/closeness.md): use a unique heading ID, keep the papers inside the disclosure, and add one include in [research-stories.md](_includes/home/research-stories.md). Jekyll expands these fragments before rendering Markdown, so they need no front matter. Keep existing IDs and image paths stable for shared links.
 
-<p align="center">
-    <br>
-    <img src="docs/screenshot.png" width="100%"/>
-    <br>
-</p>
+## Layout and interaction
 
-Some examples:
-- [Demo Page](https://rayeren.github.io/acad-homepage.github.io/)
-- [Personal Homepage of the author](https://rayeren.github.io/)
+- [Default layout](_layouts/default.html) assembles the [masthead](_includes/masthead.html), [sidebar](_includes/author-profile.html) and page content.
+- [main.scss](assets/css/main.scss) loads the theme, then [homepage styles](_sass/_homepage.scss). The [home styles](_sass/home/) are grouped by component. Import order matters.
+- The Closeness demo uses [closeness.js](assets/js/closeness.js) and [its styles](_sass/home/_closeness.scss). Its fallback image and other paper figures live in [images/papers/](images/papers/).
 
-## Key Features
-- **Automatically update google scholar citations**: using the google scholar crawler and github action, this REPO can update the author citations and publication citations automatically.
-- **Support Google analytics**: you can trace the traffics of your homepage by easy configuration.
-- **Responsive**: this homepage automatically adjust for different screen sizes and viewports.
-- **Beautiful and Simple Design**: this homepage is beautiful and simple, which is very suitable for academic personal homepage.
-- **SEO**: search Engine Optimization (SEO) helps search engines find the information you publish on your homepage easily, then rank it against similar websites.
+## Preview
 
-## Quick Start
+With Ruby and Bundler installed, run from the repository root:
 
-1. Fork this REPO and rename to `USERNAME.github.io`, where `USERNAME` is your github USERNAME.
-1. Configure the google scholar citation crawler:
-    1. Find your google scholar ID in the url of your google scholar page (e.g., https://scholar.google.com/citations?user=SCHOLAR_ID), where `SCHOLAR_ID` is your google scholar ID.
-    1. Set GOOGLE_SCHOLAR_ID variable to your google scholar ID in `Settings -> Secrets -> Actions -> New repository secret` of the REPO website with `name=GOOGLE_SCHOLAR_ID` and `value=SCHOLAR_ID`.
-    1. Click the `Action` of the REPO website and enable the workflows by clicking *"I understand my workflows, go ahead and enable them"*. This github action will generate google scholar citation stats data `gs_data.json` in `google-scholar-stats` branch of your REPO. When you update your main branch, this action will be triggered. This action will also be trigger 08:00 UTC everyday.
-1. Generate favicon using [favicon-generator](https://redketchup.io/favicon-generator) and download all generated files to `REPO/images`.
-1. Modify the configuration of your homepage `_config.yml`:
-    1. `title`: the title of your homepage
-    1. `description`: the description of your homepage
-    1. `repository`: USER_NAME/REPO_NAME  
-    1. `google_analytics_id` (optional): google analytics ID
-    1. SEO Related keys (optional): get these keys from search engine consoles (e.g. Google, Bing and Baidu) and paste here.
-    1. `author`: the author information of this homepage, including some other websites, emails, city and univeristy.
-    1. More configuration details are described in the comments.
-1. Add your homepage content in `_pages/about.md`.
-    1. You can use html+markdown syntax just same as jekyll.
-    1. You can use a `<span>` tag with class `show_paper_citations` and attribute `data` to display the citations of your paper. Set the data to the google scholar paper ID. For
-        ```html
-        <span class='show_paper_citations' data='DhtAFkwAAAAJ:ALROH1vI_8AC'></span>
-        ``` 
-        > Q: How to get the google scholar paper ID?   
-        > A: Enter your google scholar homepage and click the paper name. Then you can see the paper ID from `citation_for_view=XXXX`, where `XXXX` is the required paper ID.
-1. Your page will be published at `https://USERNAME.github.io`.
+```sh
+bundle install
+bundle exec jekyll serve
+```
 
-## Debug Locally
+Open [localhost:4000](http://localhost:4000/). Restart the server after editing `_config.yml`. For a one-off build, run `bundle exec jekyll build`. Before publishing, check the navigation on a narrow screen, open each story and try the Closeness slider.
 
-1. Clone your REPO to local using `git clone`.
-1. Install Jekyll building environment, including `Ruby`, `RubyGems`, `GCC` and `Make` following [the installation guide](https://jekyllrb.com/docs/installation/#requirements).
-1. Run `bash run_server.sh` to start Jekyll livereload server.
-1. Open http://127.0.0.1:4000 in your browser.
-1. If you change the source code of the website, the livereload server will automatically refresh.
-1. When you finish the modification of your homepage, `commit` your changings and `push` to your remote REPO using `git` command.
+GitHub Pages publishes `main`. The [Scholar workflow](.github/workflows/google_scholar_crawler.yaml) maintains citation data on a separate branch.
 
-# Acknowledges
+## Credits
 
-- AcadHomepage incorporates Font Awesome, which is distributed under the terms of the SIL OFL 1.1 and MIT License.
-- AcadHomepage is influenced by the github repo [mmistakes/minimal-mistakes](https://github.com/mmistakes/minimal-mistakes), which is distributed under the MIT License.
-- AcadHomepage is influenced by the github repo [academicpages/academicpages.github.io](https://github.com/academicpages/academicpages.github.io), which is distributed under the MIT License.
+Based on [AcadHomepage](https://github.com/RayeRen/acad-homepage.github.io) by Yi Ren ([MIT license](LICENSE), [original Chinese guide](docs/README-zh.md)). The theme draws on [Minimal Mistakes](https://github.com/mmistakes/minimal-mistakes) and [Academic Pages](https://github.com/academicpages/academicpages.github.io), both MIT licensed. Font Awesome is distributed under the SIL OFL 1.1 and MIT licenses.

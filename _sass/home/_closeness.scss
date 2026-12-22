@@ -1,0 +1,130 @@
+/* Closeness demo */
+#closeness-demo {
+    max-width: 760px;
+    margin: 2.75em auto;
+    color: #344253;
+    line-height: 1.45;
+}
+
+#closeness-demo > img {
+    display: block;
+    width: 100%;
+    margin: auto;
+}
+
+@media screen {
+    #closeness-demo.is-interactive > img { display: none; }
+}
+
+@media print {
+    .closeness-widget { display: none; }
+}
+
+.closeness-widget {
+    padding: 1.25em;
+    border: 1px solid #dce3ed;
+    border-radius: 6px;
+    background: white;
+    font-size: 15px;
+    text-align: left;
+}
+
+.closeness-header, .closeness-key {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 1em;
+}
+
+.closeness-header button {
+    background: white;
+    color: #224b8d;
+    border: 1px solid #c7d5e8;
+    border-radius: 4px;
+    cursor: pointer;
+    font: inherit;
+    padding: 0.3em 0.8em;
+}
+
+.closeness-header button:hover { background: #f3f7ff; }
+
+.closeness-values, .closeness-control {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    text-align: center;
+}
+
+.closeness-values {
+    margin: 1em 0;
+    padding: 0.8em 0;
+    background-color: #f5f8fc;
+    border-radius: 4px;
+    align-items: end;
+}
+
+.closeness-values span { padding: 0 0.25em; }
+.closeness-values b { display: block; font-size: 1.4em; }
+.closeness-values .pretraining { color: #137557; }
+.closeness-values .pretraining::before { content: "● "; font-size: 0.7em; }
+.closeness-values .downstream { color: #bc242c; }
+.closeness-values .downstream::before { content: "★ "; font-size: 0.85em; }
+
+.closeness-key {
+    justify-content: center;
+    flex-wrap: wrap;
+    font-size: 13px;
+}
+
+.closeness-key i {
+    display: inline-block;
+    width: 24px;
+    margin-right: 6px;
+    vertical-align: middle;
+    border-top: 3px solid #215bcd;
+}
+
+.closeness-key .training-tasks {
+    height: 7px;
+    border-top: 2px dashed #df4843;
+    border-bottom: 2px dashed #db8212;
+}
+
+.closeness-widget svg, .closeness-control {
+    width: 100%;
+    max-width: 610px;
+    margin: auto;
+}
+
+.closeness-widget svg {
+    display: block;
+    margin: 0.65em auto 0.45em;
+    user-select: none;
+    touch-action: pan-y;
+}
+.closeness-widget .task-curve { cursor: grab; touch-action: none; }
+.closeness-widget .task-curve:active { cursor: grabbing; }
+
+.closeness-control input[type="range"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 32px;
+    margin: 0.3em 0 0;
+    padding: 0;
+    box-shadow: none;
+    border: 0;
+    cursor: pointer;
+    accent-color: #215bcd;
+}
+
+.closeness-control span:first-of-type { text-align: left; }
+.closeness-control span:last-of-type { text-align: right; }
+.closeness-source { margin-top: 1em; text-align: center; font-size: 13px; }
+
+@media (max-width: 520px) {
+    #closeness-demo { margin: 2em auto; }
+    .closeness-widget { padding: 0.65em; }
+    .closeness-values, .closeness-control { font-size: 12px; }
+    .closeness-widget svg text { font-size: 18px; }
+}

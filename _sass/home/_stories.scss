@@ -1,0 +1,61 @@
+// The three research stories
+.page__content > h3 {
+  margin: 1.35em 0 0.4em;
+  font: bold 22px/1.3 $reading;
+  scroll-margin-top: 80px;
+}
+
+.research-story {
+  margin-top: 0.5em;
+  > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    cursor: pointer;
+    padding: 0.8em 1em;
+    border-radius: 8px;
+    background: #eef5f3;
+    list-style: none;
+    line-height: 1.45;
+    strong { font-weight: 600; color: $pine; }
+    &::-webkit-details-marker { display: none; }
+    &:hover { background: #e1efeb; }
+    &:after {
+      content: "";
+      width: 0.55em;
+      height: 0.55em;
+      margin: -0.25em 0.25em 0 0;
+      border: solid $pine;
+      border-width: 0 2px 2px 0;
+      flex: none;
+      transform: rotate(45deg);
+    }
+  }
+  &[open] > summary {
+    margin-bottom: 1.5em;
+    &:after { transform: rotate(225deg); margin-top: 0.25em; }
+  }
+  &[open] {
+    border-bottom: 1px solid $rule;
+    padding-bottom: 1em;
+  }
+  > p, > ul, > ol, > h4, > blockquote {
+    max-width: 760px;
+    margin-inline: auto;
+    line-height: 1.75;
+  }
+  h4 {
+    margin-top: 1.8em;
+    font: bold 21px/1.35 $reading;
+    scroll-margin-top: 80px;
+  }
+  img { max-width: 100%; height: auto; }
+  figcaption { color: $muted; }
+  .MathJax_Display, .MJXc-display, mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.25em 0;
+  }
+}

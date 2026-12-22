@@ -1,0 +1,73 @@
+// The two short lists under the introduction
+.research-taste, .quick-facts {
+  font-size: 15px;
+  padding: 0.8em 1em;
+  background: #edf6f3;
+}
+.research-taste {
+  border-radius: 12px 12px 0 0;
+  margin-top: 1.45em;
+}
+.research-taste-label { color: $ink; font-weight: 700; }
+.research-taste-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  text-align: center;
+  margin-top: 0.5em;
+  color: #1d5359;
+  span { white-space: nowrap; }
+}
+.quick-facts {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 14px;
+  gap: 0.4em 0.75em;
+  border-top: 1px solid #d3e7df;
+  border-radius: 0 0 12px 12px;
+  margin-bottom: 1.65em;
+  background: #f4f8f5;
+}
+
+// Narrow columns
+
+@media (max-width: 900px), (min-width: 925px) and (max-width: 1130px) {
+  .quick-facts {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    strong { grid-column: 1 / -1; }
+  }
+}
+@media (max-width: 740px), (min-width: 925px) and (max-width: 985px) {
+  .research-taste-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5em;
+    text-align: left;
+    span { white-space: normal; }
+  }
+}
+@media (max-width: 520px) {
+  .research-taste-grid { font-size: 14px; }
+  .quick-facts { grid-template-columns: 1fr; }
+}
+
+.page__content .research-questions {
+  list-style: none;
+  padding: 0;
+  li { margin: 0.6em 0; text-wrap: balance; }
+  strong { color: $pine; }
+  em { white-space: nowrap; }
+  @media (min-width: 660px) {
+    li { position: relative; padding-left: 8.5em; }
+    strong { position: absolute; left: 0; }
+  }
+}
+
+.page__content .compliment, .personal-notes .personal-signoff {
+  margin: 1.4em 0 0;
+  padding-left: 0.9em;
+  border-left: 3px solid $gold;
+  font: italic 20px/1.45 $reading;
+  color: $ink;
+  text-wrap: balance;
+}

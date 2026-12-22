@@ -1,4 +1,9 @@
 _site/
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/
+.bundle/
+vendor/bundle/
 push.sh
 .DS_Store
 /.idea/
