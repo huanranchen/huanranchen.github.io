@@ -108,7 +108,13 @@ I am not a particularly materialistic person. A simple life, filled with intelle
 
 <h2 id="research-stories"><span aria-hidden="true">🔭</span> Research Stories</h2>
 
-When I listen to a research talk, I am often just as curious about how the speaker came up with the question as I am about how they answered it. Here are a few stories of my own.
+Of all those things, there is one that fascinates me more than anything else.
+
+Neural networks are among the most fascinating complex systems I have ever encountered. Multiply some matrices, add some numbers, apply a few simple nonlinearities, and adjust the parameters according to some remarkably simple rules. Somehow, out of all these elementary mathematical operations, **intelligence emerges.**
+
+And what I find particularly amusing is that I now spend a considerable amount of time discussing how neural networks work *with a neural network.*
+
+Here are a few stories from my own exploration of this fascinating phenomenon.
 
 <h3 id="implicit-bias-of-closeness"><span aria-hidden="true">📝</span> Implicit Bias of Closeness</h3>
 
