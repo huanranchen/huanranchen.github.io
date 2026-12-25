@@ -51,16 +51,6 @@
   .quick-facts { grid-template-columns: 1fr; }
 }
 
-.page__content .research-manifesto {
-  max-width: 28em;
-  margin: 0.9em auto;
-  color: $pine;
-  font: bold 22px/1.4 $reading;
-  text-align: center;
-  text-wrap: balance;
-  @media (max-width: 560px) { font-size: 19px; }
-}
-
 .page__content .research-questions {
   list-style: none;
   padding: 0;
