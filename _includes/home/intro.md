@@ -25,7 +25,12 @@ My preferred research paradigm involves observing phenomena, proposing multiple 
   <span>🍔 KFC/McDonald’s Enthusiast</span>
 </div>
 
-I do research only for fun. Right now, I am especially interested in three questions:
+I do research only for fun. And here’s my idea of fun:
+
+Understand optimization dynamics well enough that optimizer design becomes a consequence of the theory.
+{: .research-manifesto}
+
+Three questions I keep coming back to:
 
 - **Optimization.** What is the *minimal state* needed to quantitatively describe the optimization dynamics of deep neural networks?
 - **Generalization.** Which physical quantities are associated with generalization, and can we test their causal roles through controlled *interventions*?
